@@ -20,7 +20,7 @@ const sampleCrypto = {
   minDepositAmount: 1,
   depositNetworkFee: { amount: 0.85, quotedAt: '2026-10-06T10:00:00.000Z' },
   minWithdrawalAmount: 5,
-  depositCommission: 0.005,
+  depositCommission: 0.5,
   contractAddress: 'TXabc',
   imageUrl: null,
   addressMask: '^T[A-Za-z1-9]{33}$',
@@ -47,7 +47,7 @@ describe('CurrenciesClient.list', () => {
     expect(req.headers['x-tenant-api-key']).toBe('sk_live_test');
     expect(rows).toHaveLength(1);
     expect(rows[0].code).toBe('USDT_TRC20');
-    expect(rows[0].depositCommission).toBe(0.005);
+    expect(rows[0].depositCommission).toBe(0.5);
   });
 
   it('forwards `network` to the query string when provided', async () => {
