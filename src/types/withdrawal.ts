@@ -15,7 +15,7 @@ export interface Withdrawal {
   status: WithdrawalStatus;
   /** Optional funding conversion when auto-convert was used. */
   convertId?: string | null;
-  /** Real on-chain fee, denominated in `cryptoCurrencyCode` (withdrawal asset). */
+  /** Network fee (blockchain fee and AML screening), denominated in `cryptoCurrencyCode` (withdrawal asset). */
   feeAmount: number;
   /** Same fee, snapshotted to USD at commit time. */
   feeAmountUsd: number;
@@ -69,7 +69,7 @@ export interface WithdrawalQuoteRequest {
   /** Withdrawal amount. */
   amount: number;
   /**
-   * If the withdrawal-asset balance is short of amount + on-chain fee, allow
+   * If the withdrawal-asset balance is short of amount + network fee, allow
    * a virtual conversion to top it up before a normal withdrawal debit.
    */
   allowAutoConvert?: boolean;
@@ -84,11 +84,11 @@ export interface WithdrawalQuoteRequest {
 
 /** Fee breakdown attached to a `WithdrawalQuote`. */
 export interface WithdrawalQuoteFeeBreakdown {
-  /** Real on-chain fee, in network base currency (ETH/TRX/BNB/BTC/SOL; ETH on Base). */
+  /** Network fee (blockchain fee and AML screening), in network base currency (ETH/TRX/BNB/BTC/SOL; ETH on Base). */
   feeNative: number;
   /** Network base currency symbol, e.g. `ETH`. */
   feeCurrency: string;
-  /** On-chain fee at quote time, in the withdrawal `cryptoCurrencyCode`. */
+  /** Network fee (blockchain fee and AML screening) at quote time, in the withdrawal `cryptoCurrencyCode`; this is what is debited. */
   feeInCryptoCurrencyCode: number;
   /** Fee snapshotted to USD at quote time. */
   feeUsd: number;
@@ -100,10 +100,7 @@ export interface WithdrawalAutoConvertPreview {
   toAssetCode: string;
   fromAmount: number;
   toAmount: number;
-  /**
-   * Conversion commission in `fromAssetCode`, included in `fromAmount`.
-   * 0 for USDT <-> USDC; 0.05% of `fromAmount` for every other pair.
-   */
+  /** Conversion commission in `fromAssetCode`, included in `fromAmount`. */
   commissionAmount?: number;
 }
 
@@ -126,7 +123,7 @@ export interface WithdrawalQuote {
   amount: number;
   autoConvert: WithdrawalAutoConvertPreview | null;
   /**
-   * Total to debit in `cryptoCurrencyCode` at commit (payout + on-chain fee
+   * Total to debit in `cryptoCurrencyCode` at commit (payout + network fee
    * in the withdrawal asset).
    */
   totalDeduction: number;

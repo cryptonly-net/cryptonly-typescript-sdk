@@ -45,6 +45,10 @@ const invoice = await client.invoice.create({
 | `timeout` | `60000` | Request timeout in milliseconds. |
 | `fetch` | `globalThis.fetch` | A custom `fetch`, for tests or older runtimes. |
 
+## Sandbox and production
+
+Sandbox keys work right away. Production needs a verified business: complete business verification in the dashboard. Until it's approved, production calls throw a `CryptonlyApiError` with status `403` and code `tenant.fullAccessRequired`.
+
 ## Resources
 
 | Client | Methods | Guide |

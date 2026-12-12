@@ -32,7 +32,7 @@ export class CurrenciesClient {
   /**
    * `GET /currencies` - list every supported crypto currency, optionally
    * filtered by `network`. The returned `depositCommission` is the
-   * tenant-wide effective rate (identical on every row).
+   * organisation's rate in percent (`0.5` = 0.5%), identical on every row.
    */
   async list(
     query?: ListMerchantCurrenciesQuery,

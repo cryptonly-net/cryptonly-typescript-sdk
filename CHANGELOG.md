@@ -5,6 +5,19 @@ All notable changes to `@cryptonly/sdk` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-12-12
+
+### Added
+
+- `'LTC'` (Litecoin main chain) in `SupportedNetwork`.
+- `MerchantCurrency.depositEnabled`: whether payers of the API key's account can use the currency.
+
+### Changed
+
+- `MerchantCurrency.depositCommission` is documented as a percentage: `0.5` means 0.5%. The value the API returns is unchanged.
+- Network fees on deposits and withdrawals are documented as the blockchain fee plus AML screening.
+- README: new "Sandbox and production" section. Sandbox keys work right away; production keys need an approved business verification (KYB), otherwise calls return `403 tenant.fullAccessRequired`.
+
 ## [1.9.2] - 2026-10-30
 
 ### Changed
@@ -22,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `'spl'` in `TokenType`, for the Solana `USDC_SOL` and `USDT_SOL` currencies. Native `SOL` has no token type, and withdrawal fees on Solana are quoted in `SOL`.
-- `WithdrawalAutoConvertPreview.commissionAmount`: the conversion commission in `fromAssetCode`, already included in `fromAmount`. It is 0 for USDT ↔ USDC and 0.05% of `fromAmount` for every other pair.
+- `WithdrawalAutoConvertPreview.commissionAmount`: the conversion commission in `fromAssetCode`, already included in `fromAmount`.
 - `Invoice.x402Url`: a URL AI agents pay with an x402 client. A request without payment answers `402 Payment Required`, and a paid retry settles the invoice. Present unless x402 is off for the invoice.
 - `Invoice.paymentChannel` (`InvoicePaymentChannel`): `address` or `x402`, once the invoice was paid.
 - `CreateInvoiceApiKeyRequest.x402Enabled`: set `false` to create an invoice without an `x402Url`.
