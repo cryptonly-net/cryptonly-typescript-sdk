@@ -1,4 +1,4 @@
-/** Documented invoice lifecycle on the server. */
+/** Statuses of an invoice. */
 export const InvoiceStatus = {
   CREATED: 'created',
   PROCESSING: 'processing',
@@ -13,6 +13,7 @@ export const InvoiceStatus = {
 
 export type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus];
 
+/** Whether money arrived for the invoice: paid in full, in part or in excess. */
 export function isInvoicePaymentSettled(status: InvoiceStatus): boolean {
   return (
     status === InvoiceStatus.PAID ||
@@ -21,7 +22,7 @@ export function isInvoicePaymentSettled(status: InvoiceStatus): boolean {
   );
 }
 
-/** Documented deposit lifecycle on the server (snake_case wire values). */
+/** Statuses of a deposit, and of a payment toward an invoice. */
 export const DepositStatus = {
   CREATED: 'created',
   PROCESSING: 'processing',
@@ -34,7 +35,7 @@ export const DepositStatus = {
 
 export type DepositStatus = (typeof DepositStatus)[keyof typeof DepositStatus];
 
-/** Documented withdrawal lifecycle on the server (snake_case wire values). */
+/** Statuses of a withdrawal. */
 export const WithdrawalStatus = {
   CREATED: 'created',
   PROCESSING: 'processing',

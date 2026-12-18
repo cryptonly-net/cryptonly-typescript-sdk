@@ -5,6 +5,35 @@ All notable changes to `@cryptonly/sdk` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-18
+
+Version 2 calls [API v2](https://docs.cryptonly.net/api-reference/) only. Stay on 1.x while your code calls API v1.
+
+### Added
+
+- Client for API v2: `invoices`, `deposits`, `withdrawals`, `balances`, `assets`, `currencies`, `account`, `events` and `x402Settlements`.
+- A fee breakdown on every payment: `received`, `networkFee`, `commission`, `net`, `conversion` and `credited`, with who paid each fee, and `paid`, `due` and `overpaid` on an invoice.
+- `commissionPaidBy` on `invoices.create`, to have the customer pay the commission on one invoice.
+- `metadata` on invoices, deposits and withdrawals.
+- `listAll()` on every list, for `for await`, and `invoices.findByReference()`.
+- `events.list()`, `events.get()` and `events.resend()`: webhook events with the state of their delivery.
+- Retries: network failures, timeouts, `429` and `5xx` are sent again, up to `maxRetries` (default 2). Every POST carries an `Idempotency-Key`, yours through `{ idempotencyKey }` or a generated one; a failed call reports it as `error.idempotencyKey`, so it can be repeated safely.
+- `verifyWebhook()`: one function for every event. It verifies API v2 webhooks (`t=…,v1=…`, with a five-minute tolerance and several keys) and API v1 webhooks, and says which format it was.
+- `appInfo: { name, version }`: names the plugin or app built on the SDK. The SDK sends it as `x-cryptonly-plugin-name` and `x-cryptonly-plugin-version`, and its own version as `x-cryptonly-typescript-sdk-version`.
+- Per-call options on every method: `idempotencyKey`, `timeout`, `signal`.
+- `SDK_VERSION`.
+
+### Changed
+
+- **Breaking:** the client calls API v2. Resource names are plural, amounts are decimal strings, `currency` is fiat and `asset` + `network` is crypto, `orderId` is `reference`.
+- **Breaking:** `CryptonlyApiError` carries `code` without the `exceptions.` prefix, `fields`, `details` (was `extension`), `docUrl`, `attempts` and `idempotencyKey`. Its constructor takes an options object.
+- **Breaking:** a repeated `reference` is always refused with `409`, with the existing id in `error.details.existingId`. In 1.x a repeated deposit `orderId` returned the open deposit. Retries are made safe by the idempotency key instead.
+- The API key is sent as `Authorization: Bearer`.
+
+### Removed
+
+- The API v1 client and everything that came with it: `client.invoice`, `client.deposit`, `client.withdrawal`, `verifyInvoiceWebhook`, `verifyDepositWebhook`, `verifyWithdrawalWebhook`, `newSdkOrderId`, the `CRYPTONLY_EXCEPTION_*` and `CRYPTONLY_WEBHOOK_EVENT_*` constants, `MERCHANT_API_KEY_HEADER` and the API v1 request and response types. API v1 webhook bodies are still typed (`WebhookV1Envelope`), because resources created through API v1 keep sending them.
+
 ## [1.10.0] - 2026-12-12
 
 ### Added
