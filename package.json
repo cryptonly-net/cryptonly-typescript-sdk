@@ -1,7 +1,7 @@
 {
   "name": "@cryptonly/sdk",
-  "version": "1.10.0",
-  "description": "Official Cryptonly SDK.",
+  "version": "2.0.0",
+  "description": "Official Cryptonly SDK for the merchant API v2.",
   "license": "MIT",
   "private": false,
   "type": "commonjs",
@@ -41,15 +41,18 @@
       "import": "./dist/index.js",
       "require": "./dist/index.js",
       "default": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "version:sync": "node scripts/sync-version.cjs",
+    "build": "npm run clean && npm run version:sync && tsc -p tsconfig.build.json",
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run build",
+    "pretest": "npm run version:sync",
     "test": "jest"
   },
   "publishConfig": {
