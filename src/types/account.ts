@@ -34,6 +34,12 @@ export interface Account {
     toAsset: string | null;
     rules: { fromAsset: string; toAsset: string }[];
   };
+  /**
+   * How much less than its amount an invoice may receive and still be `paid`,
+   * as a fraction: `"0.001"` is 0.1%. Set in the dashboard, from 0 to 5%; each
+   * invoice keeps the value it was created with.
+   */
+  underpaymentTolerance: string;
 }
 
 /** The balance of one asset. */

@@ -117,6 +117,12 @@ export interface Invoice {
   /** What was received beyond `amount`. */
   overpaid: string;
   commissionPaidBy: FeePayer;
+  /**
+   * How much less than `amount` the invoice may receive and still be `paid`,
+   * as a fraction: `"0.001"` is 0.1%. The account setting at the time the
+   * invoice was created; you are credited what arrived.
+   */
+  underpaymentTolerance: string;
   description: string | null;
   items: InvoiceItem[];
   customerId: string | null;
