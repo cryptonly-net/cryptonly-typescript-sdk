@@ -25,6 +25,7 @@ describe('package', () => {
         'WEBHOOK_ID_HEADER',
         'WEBHOOK_SIGNATURE_HEADER',
         'WithdrawalStatus',
+        'isInvoicePayable',
         'isInvoicePaymentSettled',
         'verifyWebhook',
       ].sort(),

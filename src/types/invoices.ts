@@ -41,7 +41,11 @@ export interface CreateInvoiceParams {
   /** Your identifier of the customer. */
   customerId?: string;
   metadata?: Metadata;
-  /** Who pays the commission on this invoice. Defaults to the account setting. */
+  /**
+   * Who pays the commission on this invoice, and the auto-conversion
+   * commission of a payment the account converts. Defaults to the account
+   * setting.
+   */
   commissionPaidBy?: FeePayer;
   /** How long the invoice can be paid. Defaults to 24 hours. */
   expiresInMinutes?: number;
@@ -82,6 +86,11 @@ export interface Payment extends PaymentFees {
     networkFee: string;
     /** The commission, when the customer pays it; otherwise zero. */
     commission: string;
+    /**
+     * The auto-conversion commission, when the customer pays the commission
+     * and the account converts this asset; otherwise zero.
+     */
+    conversionCommission: string;
   };
   /** The payment arrived after the invoice had expired. */
   afterExpiry: boolean;
@@ -113,11 +122,17 @@ export interface Invoice {
   customerId: string | null;
   metadata: Metadata;
   urls: InvoiceUrls;
-  /** Crypto payments the customer started, newest first. Empty until they pick an asset. */
+  /**
+   * Crypto payments received, newest first: the completed ones, and any held by
+   * a compliance review (`suspended`). Empty until a payment completes; more
+   * than one when the customer paid the rest of an underpaid invoice.
+   */
   payments: Payment[];
   createdVia: 'api' | 'dashboard' | null;
   apiVersion: ApiVersion;
+  /** Moves to 15 minutes after a short payment that arrives with less time left. */
   expiresAt: string;
+  /** Time of the last payment, set once the invoice is `paid`, `partially_paid` or `overpaid`. */
   paidAt: string | null;
   createdAt: string;
   updatedAt: string;

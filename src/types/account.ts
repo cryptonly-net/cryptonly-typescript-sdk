@@ -8,13 +8,18 @@ export interface Account {
     commission: {
       /** Commission on received payments, as a fraction: `"0.005"` is 0.5%. Null until it is set. */
       rate: string | null;
-      /** Rate on USDT and USDC payments when it differs from `rate`; otherwise null. */
-      stablecoinRate: string | null;
-      /** Who pays the commission on invoices that do not set `commissionPaidBy`. */
+      /**
+       * Who pays the commission on invoices that do not set `commissionPaidBy`.
+       * A customer who pays it also pays the auto-conversion commission
+       * (`conversion.autoRate`) of a payment the account converts.
+       */
       paidBy: FeePayer;
     };
     conversion: {
-      /** Commission on deposits converted as they are credited. */
+      /**
+       * Commission on deposits converted as they are credited. Paid by whoever
+       * pays the commission (`commission.paidBy`).
+       */
       autoRate: string;
       /** Commission on conversions made in the dashboard or to cover a withdrawal. */
       manualRate: string;

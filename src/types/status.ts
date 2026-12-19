@@ -3,6 +3,9 @@ export const InvoiceStatus = {
   CREATED: 'created',
   PROCESSING: 'processing',
   PAID: 'paid',
+  /** Less than the amount arrived; the customer can pay the rest (`due`) until `expiresAt`. */
+  PARTIALLY_PAID_WAITING: 'partially_paid_waiting',
+  /** Less than the amount arrived and nothing more can. Final. */
   PARTIALLY_PAID: 'partially_paid',
   OVERPAID: 'overpaid',
   EXPIRED: 'expired',
@@ -13,12 +16,31 @@ export const InvoiceStatus = {
 
 export type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus];
 
-/** Whether money arrived for the invoice: paid in full, in part or in excess. */
+/**
+ * Whether the invoice ended with money received: paid in full, in part or in
+ * excess. False for `partially_paid_waiting`, which is not final.
+ */
 export function isInvoicePaymentSettled(status: InvoiceStatus): boolean {
   return (
     status === InvoiceStatus.PAID ||
     status === InvoiceStatus.PARTIALLY_PAID ||
     status === InvoiceStatus.OVERPAID
+  );
+}
+
+/**
+ * Whether the customer can still pay the invoice on its payment page: nothing
+ * arrived yet (`created`) or part did and the rest is awaited
+ * (`partially_paid_waiting`), and the invoice has not expired.
+ */
+export function isInvoicePayable(
+  invoice: { status: InvoiceStatus; expiresAt: string },
+  now: Date = new Date(),
+): boolean {
+  return (
+    (invoice.status === InvoiceStatus.CREATED ||
+      invoice.status === InvoiceStatus.PARTIALLY_PAID_WAITING) &&
+    Date.parse(invoice.expiresAt) > now.getTime()
   );
 }
 

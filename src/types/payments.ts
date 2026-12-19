@@ -23,13 +23,19 @@ export interface Commission extends ValuedAmount {
 export interface ConversionCommission extends ValuedAmount {
   /** As a fraction. `"0"` between USDT and USDC. */
   rate: string | null;
+  /**
+   * `merchant`: taken from what was credited. `customer`: added on top of the
+   * invoice amount when the customer pays the commission, so the invoice
+   * amount is converted in full.
+   */
+  paidBy: FeePayer;
 }
 
 /** A conversion of one asset into another. */
 export interface Conversion {
   /** What went into the conversion. */
   from: AssetAmount;
-  /** Taken from `from`, in its asset. */
+  /** Taken from `from`, in its asset. `paidBy` says who paid it. */
   commission: ConversionCommission;
   /** `from` minus `commission`: what was converted. */
   converted: AssetAmount;
@@ -49,7 +55,11 @@ export interface PaymentFees {
   networkFee: NetworkFee;
   /** Null until the payment completes. */
   commission: Commission | null;
-  /** `received` minus `networkFee` minus `commission`. Null until the payment completes. */
+  /**
+   * `received` minus `networkFee` minus `commission`. It includes a conversion
+   * commission the customer paid on top, which `conversion.commission` then
+   * takes. Null until the payment completes.
+   */
   net: ValuedAmount | null;
   /** Set when the account converted `net` into another asset as it was credited. */
   conversion: Conversion | null;
