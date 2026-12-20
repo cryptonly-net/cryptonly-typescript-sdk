@@ -1,5 +1,14 @@
 /** Networks the API names; an asset on a network is always `asset` + `network`. */
-export type Network = 'tron' | 'ethereum' | 'bsc' | 'base' | 'solana' | 'bitcoin' | 'litecoin';
+export type Network =
+  | 'tron'
+  | 'ethereum'
+  | 'bsc'
+  | 'base'
+  | 'polygon'
+  | 'arbitrum'
+  | 'solana'
+  | 'bitcoin'
+  | 'litecoin';
 
 /** Who pays a fee. */
 export type FeePayer = 'merchant' | 'customer';
