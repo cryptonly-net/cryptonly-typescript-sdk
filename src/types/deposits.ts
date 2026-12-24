@@ -27,7 +27,10 @@ export interface Deposit extends PaymentFees {
   /** Why the deposit is `suspended` or `cancelled`; null otherwise. */
   statusReason: string | null;
   asset: string;
+  /** Where the payment arrived; the network you requested until then. */
   network: Network;
+  /** The network you requested, when the payment arrived on another one; null otherwise. */
+  requestedNetwork: Network | null;
   address: string | null;
   /** Smallest amount that is credited, in the asset. */
   minimumAmount: string;

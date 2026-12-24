@@ -5,6 +5,12 @@ All notable changes to `@cryptonly/sdk` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-24
+
+### Added
+
+- `requestedNetwork` on a deposit: the network you requested, when the customer sent the asset on another EVM network and the payment was credited there. `network` is then where it arrived. `null` on every other deposit.
+
 ## [2.3.0] - 2026-12-20
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "@cryptonly/sdk",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Official Cryptonly SDK for the merchant API v2.",
   "license": "MIT",
   "private": false,
