@@ -5,6 +5,7 @@ export type Network =
   | 'bsc'
   | 'base'
   | 'polygon'
+  | 'avalanche'
   | 'arbitrum'
   | 'solana'
   | 'bitcoin'
