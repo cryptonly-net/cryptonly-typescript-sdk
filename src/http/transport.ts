@@ -25,12 +25,21 @@ export interface TransportContext {
 
 /** @internal */
 export interface TransportRequest {
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'PATCH';
   /** Path below the base URL, starting with `/`. */
   path: string;
   query?: object;
   body?: unknown;
   options?: RequestOptions;
+  /** Set on a POST that is safe to repeat as it is: no `Idempotency-Key` is sent. */
+  withoutIdempotencyKey?: boolean;
+}
+
+/** @internal */
+export interface TransportResponse<T> {
+  status: number;
+  /** The body, which always has `data`. */
+  body: T;
 }
 
 const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
@@ -226,24 +235,24 @@ async function readBody(response: Response): Promise<unknown> {
 }
 
 /**
- * @internal Sends one API request, retrying what is safe to retry, and
- * returns the body, which always has `data`.
+ * @internal Sends one API request, retrying what is safe to retry.
  *
- * A GET is always safe. A POST carries an `Idempotency-Key`, the caller's or
- * a generated one, so the API acts once however many attempts arrive.
+ * A GET and a PATCH, which sets fields to given values, are always safe. A
+ * POST carries an `Idempotency-Key`, the caller's or a generated one, so the
+ * API acts once however many attempts arrive.
  * Retried: network failures and timeouts, 429, 500, 502, 503, 504, and 409
  * `idempotency.inProgress`.
  */
-export async function request<T extends { data: unknown }>(
+export async function send<T extends { data: unknown }>(
   ctx: TransportContext,
   req: TransportRequest,
-): Promise<T> {
+): Promise<TransportResponse<T>> {
   if (!req.path.startsWith('/')) {
     throw new TypeError(`path must start with "/": ${req.path}`);
   }
   const url = `${ctx.baseUrl}${req.path}${buildQueryString(req.query)}`;
   let idempotencyKey: string | undefined;
-  if (req.method === 'POST') {
+  if (req.method === 'POST' && !req.withoutIdempotencyKey) {
     idempotencyKey = req.options?.idempotencyKey ?? `sdk-${randomUUID()}`;
     assertIdempotencyKey(idempotencyKey);
   }
@@ -310,7 +319,7 @@ export async function request<T extends { data: unknown }>(
           attempts: attempt,
         });
       }
-      return payload as T;
+      return { status: response.status, body: payload as T };
     }
 
     const parsed = parseErrorBody(payload);
@@ -336,6 +345,14 @@ export async function request<T extends { data: unknown }>(
       attempts: attempt,
     });
   }
+}
+
+/** @internal The body of an API answer. */
+export async function request<T extends { data: unknown }>(
+  ctx: TransportContext,
+  req: TransportRequest,
+): Promise<T> {
+  return (await send<T>(ctx, req)).body;
 }
 
 /** @internal The `data` of an API answer. */

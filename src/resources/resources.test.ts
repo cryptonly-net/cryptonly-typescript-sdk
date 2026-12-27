@@ -162,6 +162,84 @@ describe('deposits', () => {
     expect(requests[1].url).toBe('https://api.example/v2/deposits/dep_1');
     expect(requests[2].url).toBe('https://api.example/v2/deposits?asset=USDT&status=completed');
   });
+
+  it('lists the payments of a static wallet or a customer', async () => {
+    const { cryptonly, last } = client(page([]));
+    await cryptonly.deposits.list({ staticWalletId: 'sw_1', customerId: 'cus_58' });
+    expect(last().url).toBe(
+      'https://api.example/v2/deposits?staticWalletId=sw_1&customerId=cus_58',
+    );
+  });
+});
+
+describe('static wallets', () => {
+  const params = { reference: 'user_4821', network: 'tron', customerId: 'cus_58' } as const;
+
+  it.each([
+    [201, true],
+    [200, false],
+  ])('says after a %i whether the wallet is new', async (status, isNew) => {
+    const { cryptonly, last } = client({
+      status,
+      body: { data: { id: 'sw_1', address: 'TJn2', status: 'active' } },
+    });
+
+    await expect(cryptonly.staticWallets.create(params)).resolves.toEqual({
+      id: 'sw_1',
+      address: 'TJn2',
+      status: 'active',
+      isNew,
+    });
+    expect(last()).toMatchObject({
+      method: 'POST',
+      url: 'https://api.example/v2/static-wallets',
+      body: params,
+    });
+  });
+
+  it('creates without an Idempotency-Key, and still retries', async () => {
+    const double = fetchDouble(new Error('reset'), { body: { data: { id: 'sw_1' } } });
+    const cryptonly = new Cryptonly({ apiKey: 'k', fetch: double.fetch });
+
+    await expect(cryptonly.staticWallets.create(params)).resolves.toMatchObject({ isNew: false });
+    expect(double.requests).toHaveLength(2);
+    for (const { headers } of double.requests) {
+      expect(headers).not.toHaveProperty('idempotency-key');
+    }
+  });
+
+  it('gets, updates, disables and enables by id', async () => {
+    const { cryptonly, requests } = client({ body: { data: { id: 'sw_1' } } });
+    await cryptonly.staticWallets.get('sw_1');
+    await cryptonly.staticWallets.update('sw_1', { webhookUrl: null, metadata: { plan: 'pro' } });
+    await cryptonly.staticWallets.disable('sw_1');
+    await cryptonly.staticWallets.enable('sw_1');
+
+    expect(requests.map((r) => `${r.method} ${r.url}`)).toEqual([
+      'GET https://api.example/v2/static-wallets/sw_1',
+      'PATCH https://api.example/v2/static-wallets/sw_1',
+      'POST https://api.example/v2/static-wallets/sw_1/disable',
+      'POST https://api.example/v2/static-wallets/sw_1/enable',
+    ]);
+    expect(requests[1].body).toEqual({ webhookUrl: null, metadata: { plan: 'pro' } });
+    expect(requests[1].headers).not.toHaveProperty('idempotency-key');
+  });
+
+  it('lists one page and walks every page', async () => {
+    const one = client(page([{ id: 'sw_1' }]));
+    await one.cryptonly.staticWallets.list({ network: 'tron', status: 'active' });
+    expect(one.last().url).toBe('https://api.example/v2/static-wallets?network=tron&status=active');
+
+    const all = client(page([{ id: 'a' }], 'cur_1'), page([{ id: 'b' }]));
+    const ids: string[] = [];
+    for await (const wallet of all.cryptonly.staticWallets.listAll({ customerId: 'cus_58' })) {
+      ids.push(wallet.id);
+    }
+    expect(ids).toEqual(['a', 'b']);
+    expect(all.last().url).toBe(
+      'https://api.example/v2/static-wallets?customerId=cus_58&cursor=cur_1',
+    );
+  });
 });
 
 describe('withdrawals', () => {

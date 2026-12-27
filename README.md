@@ -65,6 +65,7 @@ Sandbox keys work right away. Production needs a verified business: complete bus
 | --- | --- | --- |
 | `cryptonly.invoices` | `create`, `get`, `list`, `listAll`, `findByReference`, `cancel` | [Invoices](https://docs.cryptonly.net/guides/invoices/) |
 | `cryptonly.deposits` | `create`, `get`, `list`, `listAll` | [Deposits](https://docs.cryptonly.net/guides/deposits/) |
+| `cryptonly.staticWallets` | `create`, `get`, `list`, `listAll`, `update`, `disable`, `enable` | [Static wallets](https://docs.cryptonly.net/guides/static-wallets/) |
 | `cryptonly.withdrawals` | `quote`, `create`, `get`, `list`, `listAll` | [Withdrawals](https://docs.cryptonly.net/guides/withdrawals/) |
 | `cryptonly.balances` | `list` | [Balances](https://docs.cryptonly.net/guides/balances-transfers-and-conversions/) |
 | `cryptonly.assets` | `list` | [Supported currencies](https://docs.cryptonly.net/guides/supported-currencies/) |
@@ -73,7 +74,7 @@ Sandbox keys work right away. Production needs a verified business: complete bus
 | `cryptonly.events` | `list`, `listAll`, `get`, `resend` | [Webhooks](https://docs.cryptonly.net/api-reference/webhooks/) |
 | `cryptonly.x402Settlements` | `list`, `get` | [x402 payments](https://docs.cryptonly.net/guides/x402/) |
 
-`get` and `cancel` take the id. Request and response types are exported from the package.
+`get`, `update`, `cancel`, `disable` and `enable` take the id. Request and response types are exported from the package.
 
 ### What a payment cost
 
@@ -125,6 +126,37 @@ const deposit = await cryptonly.deposits.create({
 console.log(deposit.address, deposit.minimumAmount);
 ```
 
+### Give a payer a permanent address
+
+A static wallet is one address for one payer. It takes every asset of its network, and each payment to it becomes a deposit.
+
+```ts
+const wallet = await cryptonly.staticWallets.create({
+  reference: 'user_4821', // your identifier of the payer
+  network: 'tron',
+});
+
+if (wallet.status === 'active') {
+  console.log(wallet.address, wallet.assets); // show it to the payer
+}
+wallet.isNew;                 // false when the wallet existed already
+```
+
+`create` returns the wallet in use for this `reference` and `network`, or a new one, so it is safe to repeat and takes no `idempotencyKey`. Store the address instead of asking for it on every page view: writes are limited to 30 a minute. `customerId`, `metadata` and `webhookUrl` are ignored when the wallet exists already. An API key you already have needs the `staticWallets.create`, `staticWallets.list` and `staticWallets.manage` scopes added to it in the dashboard.
+
+A payment arrives as a `deposit.statusChanged` webhook with the payer in `deposit.staticWallet.reference`. Stop showing the address when `staticWallet.statusChanged` says `frozen`, `disabled` or `blocked`. Events can arrive late or out of order, so save `statusChangedAt` with the status and ignore an event with an older one. Otherwise a late `active` event can make you show an address that is closed:
+
+```ts
+if (event.event === 'staticWallet.statusChanged') {
+  const { staticWallet, statusChangedAt } = event.data;
+  await db.query(
+    `UPDATE static_wallets SET status = $1, status_changed_at = $2
+     WHERE id = $3 AND (status_changed_at IS NULL OR status_changed_at <= $2)`,
+    [staticWallet.status, statusChangedAt, staticWallet.id],
+  );
+}
+```
+
 ### Send a withdrawal
 
 A withdrawal takes two calls. `quote` returns the network fee and what leaves each balance. `create` sends it.
@@ -158,7 +190,7 @@ The API key needs the `x402.list` scope.
 
 The SDK sends a failed request again, up to `maxRetries` times, after a network failure, a timeout, a `429` (it waits for `Retry-After`) or a `5xx`.
 
-That is safe for a `POST` because each one carries an `Idempotency-Key`. The API runs the first request with a key and answers a repeat within 24 hours with the stored response. The SDK generates the key. Pass your own when your process may crash and start the same operation again:
+That is safe for a `POST` because each one carries an `Idempotency-Key`, except `staticWallets.create`, which is safe without one. The API runs the first request with a key and answers a repeat within 24 hours with the stored response. The SDK generates the key. Pass your own when your process may crash and start the same operation again:
 
 ```ts
 await cryptonly.invoices.create(params, { idempotencyKey: `create-invoice-${order.id}` });
@@ -209,7 +241,7 @@ app.post('/webhooks/cryptonly', express.raw({ type: 'application/json' }), (req,
 - After you rotate the signing key in the dashboard, API v2 webhooks carry a signature of both keys for 24 hours. `verifyWebhook` accepts either, and takes an array when you want to accept several keys yourself.
 - On failure, `result.reason` is `missing_signature`, `invalid_signature`, `timestamp_out_of_tolerance` or `invalid_json`.
 
-The events are `invoice.statusChanged`, `deposit.statusChanged` and `withdrawal.statusChanged`. Their `data` holds `previousStatus` and the `invoice`, `deposit` or `withdrawal` exactly as the API returns it. See [webhooks](https://docs.cryptonly.net/api-reference/webhooks/) for payloads and retries.
+The events are `invoice.statusChanged`, `deposit.statusChanged`, `staticWallet.statusChanged` and `withdrawal.statusChanged`. Their `data` holds `previousStatus` and the `invoice`, `deposit`, `staticWallet` or `withdrawal` exactly as the API returns it. `staticWallet.statusChanged` also has `statusChangedAt`. See [webhooks](https://docs.cryptonly.net/api-reference/webhooks/) for payloads and retries.
 
 ### Both formats
 

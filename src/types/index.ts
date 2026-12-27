@@ -2,6 +2,7 @@ export * from './common';
 export * from './payments';
 export * from './invoices';
 export * from './deposits';
+export * from './static-wallets';
 export * from './withdrawals';
 export * from './account';
 export * from './events';

@@ -18,13 +18,20 @@ export interface CreateDepositParams {
   webhookUrl?: string;
 }
 
-/** An address that receives one asset, without an invoice. */
+/** A payment without an invoice: to an address opened for it, or to a static wallet. */
 export interface Deposit extends PaymentFees {
   id: string;
   accountId: string;
+  /** Your identifier of the deposit; null for a payment to a static wallet. */
   reference: string | null;
+  /** The static wallet the payment arrived on; null for any other deposit. */
+  staticWallet: { id: string; reference: string } | null;
   status: DepositStatus;
-  /** Why the deposit is `suspended` or `cancelled`; null otherwise. */
+  /**
+   * Why the deposit is `suspended` or `cancelled`, or `failed` with
+   * `belowMinimum`: a payment to a static wallet too small to credit. Null
+   * otherwise, also for a `suspended` payment to a static wallet.
+   */
   statusReason: string | null;
   asset: string;
   /** Where the payment arrived; the network you requested until then. */
@@ -39,6 +46,7 @@ export interface Deposit extends PaymentFees {
   metadata: Metadata;
   webhookUrl: string | null;
   apiVersion: ApiVersion;
+  /** Null for a payment to a static wallet. */
   expiresAt: string | null;
   completedAt: string | null;
   createdAt: string;
@@ -47,6 +55,10 @@ export interface Deposit extends PaymentFees {
 
 export interface ListDepositsParams extends ListParams {
   reference?: string;
+  /** Only payments to this static wallet. */
+  staticWalletId?: string;
+  /** Only deposits of this customer. */
+  customerId?: string;
   status?: DepositStatus;
   asset?: string;
   createdFrom?: string;

@@ -40,6 +40,33 @@ describe('verifyWebhook', () => {
       }
     });
 
+    it('returns the events of static wallets typed', () => {
+      const verified = (event: string, data: unknown) => {
+        const body = JSON.stringify({ id: 'evt_1', event, apiVersion: 2, test: false, data });
+        const out = verifyWebhook(body, v2Header(body), KEY, { now: NOW });
+        if (!out.ok || out.version !== 2) throw new Error('expected a v2 event');
+        return out.event;
+      };
+
+      const wallet = verified('staticWallet.statusChanged', {
+        previousStatus: 'active',
+        statusChangedAt: '2026-12-26T10:00:00.000Z',
+        staticWallet: { id: 'sw_1', reference: 'user_4821', status: 'frozen' },
+      });
+      if (wallet.event !== 'staticWallet.statusChanged') throw new Error('wrong event');
+      expect(wallet.data.previousStatus).toBe('active');
+      expect(wallet.data.statusChangedAt).toBe('2026-12-26T10:00:00.000Z');
+      expect(wallet.data.staticWallet.status).toBe('frozen');
+
+      const deposit = verified('deposit.statusChanged', {
+        previousStatus: null,
+        deposit: { id: 'dep_1', staticWallet: { id: 'sw_1', reference: 'user_4821' } },
+      });
+      if (deposit.event !== 'deposit.statusChanged') throw new Error('wrong event');
+      expect(deposit.data.previousStatus).toBeNull();
+      expect(deposit.data.deposit.staticWallet?.reference).toBe('user_4821');
+    });
+
     it('accepts a Buffer body', () => {
       expect(verifyWebhook(Buffer.from(v2Body), v2Header(), KEY, { now: NOW }).ok).toBe(true);
     });

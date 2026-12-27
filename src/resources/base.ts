@@ -13,6 +13,10 @@ export abstract class Resource {
     return requestData<T>(this.ctx, { method: 'POST', path, body, options });
   }
 
+  protected patchOne<T>(path: string, body: unknown, options?: RequestOptions): Promise<T> {
+    return requestData<T>(this.ctx, { method: 'PATCH', path, body, options });
+  }
+
   /** A list answer as it arrived: `data` with its paging fields beside it. */
   protected getList<L extends { data: unknown }>(
     path: string,

@@ -22,6 +22,7 @@ import {
 import { DepositsResource } from './resources/deposits';
 import { EventsResource } from './resources/events';
 import { InvoicesResource } from './resources/invoices';
+import { StaticWalletsResource } from './resources/static-wallets';
 import { WithdrawalsResource } from './resources/withdrawals';
 import { X402SettlementsResource } from './resources/x402-settlements';
 
@@ -63,6 +64,7 @@ export interface CryptonlyConfig {
 export class Cryptonly {
   readonly invoices: InvoicesResource;
   readonly deposits: DepositsResource;
+  readonly staticWallets: StaticWalletsResource;
   readonly withdrawals: WithdrawalsResource;
   readonly balances: BalancesResource;
   readonly assets: AssetsResource;
@@ -95,6 +97,7 @@ export class Cryptonly {
 
     this.invoices = new InvoicesResource(ctx);
     this.deposits = new DepositsResource(ctx);
+    this.staticWallets = new StaticWalletsResource(ctx);
     this.withdrawals = new WithdrawalsResource(ctx);
     this.balances = new BalancesResource(ctx);
     this.assets = new AssetsResource(ctx);

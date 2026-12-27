@@ -57,6 +57,20 @@ export const DepositStatus = {
 
 export type DepositStatus = (typeof DepositStatus)[keyof typeof DepositStatus];
 
+/** Statuses of a static wallet. */
+export const StaticWalletStatus = {
+  /** Payments are credited. */
+  ACTIVE: 'active',
+  /** Payments are on hold. Stop showing the address until it is active again. */
+  FROZEN: 'frozen',
+  /** You turned it off. Payments are credited until `creditedUntil`. */
+  DISABLED: 'disabled',
+  /** Permanently closed. Create the wallet again to get a new address. */
+  BLOCKED: 'blocked',
+} as const;
+
+export type StaticWalletStatus = (typeof StaticWalletStatus)[keyof typeof StaticWalletStatus];
+
 /** Statuses of a withdrawal. */
 export const WithdrawalStatus = {
   CREATED: 'created',

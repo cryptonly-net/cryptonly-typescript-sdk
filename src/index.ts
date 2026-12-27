@@ -30,5 +30,6 @@ export type {
 export type { DepositsResource } from './resources/deposits';
 export type { EventsResource } from './resources/events';
 export type { InvoicesResource } from './resources/invoices';
+export type { StaticWalletsResource } from './resources/static-wallets';
 export type { WithdrawalsResource } from './resources/withdrawals';
 export type { X402SettlementsResource } from './resources/x402-settlements';

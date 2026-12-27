@@ -1,11 +1,13 @@
-import type { DepositStatus, InvoiceStatus, WithdrawalStatus } from './status';
+import type { DepositStatus, InvoiceStatus, StaticWalletStatus, WithdrawalStatus } from './status';
 import type { ApiVersion, ListParams } from './common';
 import type { Deposit } from './deposits';
 import type { Invoice } from './invoices';
+import type { StaticWallet } from './static-wallets';
 import type { Withdrawal } from './withdrawals';
 
 export const EVENT_INVOICE_STATUS_CHANGED = 'invoice.statusChanged';
 export const EVENT_DEPOSIT_STATUS_CHANGED = 'deposit.statusChanged';
+export const EVENT_STATIC_WALLET_STATUS_CHANGED = 'staticWallet.statusChanged';
 export const EVENT_WITHDRAWAL_STATUS_CHANGED = 'withdrawal.statusChanged';
 
 interface WebhookEnvelope<TEvent extends string, TData> {
@@ -36,7 +38,27 @@ export type InvoiceStatusChangedEvent = WebhookEnvelope<
 
 export type DepositStatusChangedEvent = WebhookEnvelope<
   typeof EVENT_DEPOSIT_STATUS_CHANGED,
-  { previousStatus: DepositStatus | null; deposit: Deposit }
+  {
+    /** Status before this change; null for the first event of a payment to a static wallet. */
+    previousStatus: DepositStatus | null;
+    deposit: Deposit;
+  }
+>;
+
+/** Sent each time the status of a static wallet changes, whoever changed it. */
+export type StaticWalletStatusChangedEvent = WebhookEnvelope<
+  typeof EVENT_STATIC_WALLET_STATUS_CHANGED,
+  {
+    previousStatus: StaticWalletStatus;
+    /**
+     * When the status changed. Events can arrive late or out of order: save it
+     * with the status and ignore an event with an older one, or you may show an
+     * address that is closed.
+     */
+    statusChangedAt: string;
+    /** The wallet, with its `status` and `creditedUntil` of that moment. */
+    staticWallet: StaticWallet;
+  }
 >;
 
 export type WithdrawalStatusChangedEvent = WebhookEnvelope<
@@ -48,6 +70,7 @@ export type WithdrawalStatusChangedEvent = WebhookEnvelope<
 export type WebhookEvent =
   | InvoiceStatusChangedEvent
   | DepositStatusChangedEvent
+  | StaticWalletStatusChangedEvent
   | WithdrawalStatusChangedEvent;
 
 export type EventDeliveryStatus = 'pending' | 'retrying' | 'succeeded' | 'failed';
@@ -82,7 +105,7 @@ export interface ListEventsParams extends ListParams {
   /** Only events with this name, e.g. `invoice.statusChanged`. */
   event?: string;
   status?: EventDeliveryStatus;
-  /** Only events of this invoice, deposit or withdrawal, by its id. */
+  /** Only events of this invoice, deposit, static wallet or withdrawal, by its id. */
   resourceId?: string;
   createdFrom?: string;
   createdTo?: string;
