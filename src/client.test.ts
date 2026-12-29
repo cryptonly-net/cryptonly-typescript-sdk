@@ -11,8 +11,8 @@ describe('Cryptonly', () => {
     [{}, 'https://api-merchant.cryptonly.net/v2/account'],
     [{ sandbox: true }, 'https://sandbox-api-merchant.cryptonly.net/v2/account'],
     [
-      { baseUrl: 'http://localhost:8000/tenant-api-key/' },
-      'http://localhost:8000/tenant-api-key/v2/account',
+      { baseUrl: 'http://localhost:8000/merchant-api/' },
+      'http://localhost:8000/merchant-api/v2/account',
     ],
     [{ sandbox: true, baseUrl: 'https://proxy.example' }, 'https://proxy.example/v2/account'],
   ])('picks the host from %j', async (config, url) => {

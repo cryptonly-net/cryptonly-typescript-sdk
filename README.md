@@ -57,7 +57,7 @@ Every method also takes per-call options as its last argument: `{ idempotencyKey
 
 ## Sandbox and production
 
-Sandbox keys work right away. Production needs a verified business: complete business verification in the dashboard. Until it's approved, production calls throw a `CryptonlyApiError` with status `403` and code `tenant.fullAccessRequired`.
+Sandbox keys work right away. Production needs a verified business: complete business verification in the dashboard. Until it's approved, production calls throw a `CryptonlyApiError` with status `403` and code `merchant.fullAccessRequired`.
 
 ## Resources
 
