@@ -4,6 +4,7 @@ export interface RecordedRequest {
   method: string;
   headers: Record<string, string>;
   body: unknown;
+  redirect: string | undefined;
 }
 
 export type Reply =
@@ -26,6 +27,7 @@ export function fetchDouble(...replies: Reply[]) {
       method: init?.method ?? 'GET',
       headers,
       body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+      redirect: init?.redirect,
     });
     // The last reply repeats, so a test can queue one answer for many calls.
     const reply = queue.length > 1 ? queue.shift()! : (queue[0] ?? { body: { data: {} } });

@@ -286,6 +286,9 @@ export async function send<T extends { data: unknown }>(
         method: req.method,
         headers,
         body,
+        // The API never redirects. Following a 307 would send the body to
+        // another host; a 3xx is reported as the error it is.
+        redirect: 'manual',
         signal: controller.signal,
       });
       // The body is part of the attempt: the same timeout and abort cover it.

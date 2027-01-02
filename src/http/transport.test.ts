@@ -1,3 +1,5 @@
+import { createServer, RequestListener, Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { fetchDouble, Reply } from '../__test-helpers__/fetch-double';
 import { CryptonlyApiError } from '../errors';
 import { SDK_VERSION } from '../version';
@@ -369,6 +371,54 @@ describe('request', () => {
         }),
       ).rejects.toMatchObject({ status: 0, message: 'Request was aborted', attempts: 1 });
       expect(sleeps).toEqual([]);
+    });
+  });
+
+  describe('redirects', () => {
+    const servers: Server[] = [];
+    const listen = async (handler: RequestListener): Promise<string> => {
+      const server = createServer(handler);
+      servers.push(server);
+      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+      return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    };
+    afterEach(async () => {
+      for (const server of servers.splice(0)) {
+        server.closeAllConnections();
+        await new Promise((resolve) => server.close(resolve));
+      }
+    });
+
+    it.each([301, 302, 303, 307, 308])('reports a %p and sends nothing on', async (status) => {
+      let first = 0;
+      let second = 0;
+      const other = await listen((_req, res) => {
+        second++;
+        res.end('{"data":1}');
+      });
+      const baseUrl = await listen((req, res) => {
+        first++;
+        req.resume();
+        res.writeHead(status, { location: `${other}/v2/withdrawals` }).end();
+      });
+      const { ctx } = setup([], { baseUrl, fetchImpl: fetch });
+
+      await expect(
+        request(ctx, { method: 'POST', path: '/v2/withdrawals', body: { quoteId: 'q_1' } }),
+      ).rejects.toMatchObject({
+        name: 'CryptonlyApiError',
+        status,
+        attempts: 1,
+        message: `Request failed with status ${status}`,
+      });
+      expect(first).toBe(1);
+      expect(second).toBe(0);
+    });
+
+    it('asks a custom fetch not to follow them either', async () => {
+      const { ctx, last } = setup([{ body: { data: 1 } }]);
+      await request(ctx, { method: 'GET', path: '/v2/account' });
+      expect(last().redirect).toBe('manual');
     });
   });
 

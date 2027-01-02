@@ -74,6 +74,12 @@ describe('invoices', () => {
     expect(requests).toHaveLength(0);
   });
 
+  it.each(['.', '..'])('refuses %p as an id, which would change the path', (id) => {
+    const { cryptonly, requests } = client();
+    expect(() => cryptonly.invoices.cancel(id)).toThrow(TypeError);
+    expect(requests).toHaveLength(0);
+  });
+
   it('lists one page with its filters', async () => {
     const { cryptonly, last } = client(page([{ id: 'inv_2' }, { id: 'inv_1' }], 'cur_1'));
     const out = await cryptonly.invoices.list({ status: 'paid', limit: 2 });
@@ -100,6 +106,26 @@ describe('invoices', () => {
       'https://api.example/v2/invoices?status=paid&limit=2&cursor=cur_1',
       'https://api.example/v2/invoices?status=paid&limit=2&cursor=cur_2',
     ]);
+  });
+
+  it('throws when a page points to itself, instead of looping', async () => {
+    const { cryptonly, requests } = client(
+      page([{ id: 'a' }], 'cur_1'),
+      page([{ id: 'b' }], 'cur_1'),
+    );
+    const ids: string[] = [];
+    const walk = async () => {
+      for await (const invoice of cryptonly.invoices.listAll()) ids.push(invoice.id);
+    };
+
+    await expect(walk()).rejects.toMatchObject({
+      name: 'CryptonlyApiError',
+      status: 200,
+      path: '/v2/invoices',
+      message: 'The list returned the same cursor twice',
+    });
+    expect(ids).toEqual(['a', 'b']);
+    expect(requests).toHaveLength(2);
   });
 
   it('stops fetching when the loop stops', async () => {

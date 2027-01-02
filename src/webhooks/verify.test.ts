@@ -125,6 +125,28 @@ describe('verifyWebhook', () => {
       expect(verifyWebhook(v2Body, v2Header(v2Body, exact), KEY, { now: NOW }).ok).toBe(true);
     });
 
+    it.each([NaN, -1])('throws for a tolerance of %p, a setup mistake', (toleranceSeconds) => {
+      expect(() => verifyWebhook(v2Body, v2Header(), KEY, { now: NOW, toleranceSeconds })).toThrow(
+        TypeError,
+      );
+    });
+
+    it('takes 0 and Infinity as a tolerance', () => {
+      const late = v2Header(v2Body, String(Number(T) - 1));
+      const ok = (header: string, toleranceSeconds: number) =>
+        verifyWebhook(v2Body, header, KEY, { now: NOW, toleranceSeconds }).ok;
+      expect(ok(v2Header(), 0)).toBe(true);
+      expect(ok(late, 0)).toBe(false);
+      expect(ok(late, Infinity)).toBe(true);
+    });
+
+    it('refuses the webhook when the current time is not a valid date', () => {
+      expect(verifyWebhook(v2Body, v2Header(), KEY, { now: new Date(NaN) })).toEqual({
+        ok: false,
+        reason: 'timestamp_out_of_tolerance',
+      });
+    });
+
     it('refuses a signed body that is not an event', () => {
       for (const body of ['[1,2]', 'not json', '{"event":"x"}']) {
         expect(verifyWebhook(body, v2Header(body), KEY, { now: NOW })).toEqual({

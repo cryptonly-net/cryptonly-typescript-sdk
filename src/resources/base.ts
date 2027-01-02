@@ -1,3 +1,4 @@
+import { CryptonlyApiError } from '../errors';
 import { request, requestData, TransportContext } from '../http/transport';
 import type { ListParams, Page, RequestOptions } from '../types/common';
 
@@ -40,8 +41,18 @@ export abstract class Resource {
     for (;;) {
       const page = await this.getPage<T>(path, { ...params, cursor }, options);
       yield* page.data;
-      if (!page.pagination.hasMore || !page.pagination.nextCursor) return;
-      cursor = page.pagination.nextCursor;
+      const { hasMore, nextCursor } = page.pagination;
+      if (!hasMore || !nextCursor) return;
+      if (nextCursor === cursor) {
+        // The same page would come back forever. Ending the loop quietly would
+        // pass a part of the list off as all of it.
+        throw new CryptonlyApiError('The list returned the same cursor twice', {
+          status: 200,
+          path,
+          body: page,
+        });
+      }
+      cursor = nextCursor;
     }
   }
 }
@@ -50,6 +61,10 @@ export abstract class Resource {
 export function idSegment(id: string): string {
   if (typeof id !== 'string' || id === '') {
     throw new TypeError('id must be a non-empty string');
+  }
+  // Encoding leaves these as they are, and a URL resolves them to another path.
+  if (id === '.' || id === '..') {
+    throw new TypeError('id must not be "." or ".."');
   }
   return encodeURIComponent(id);
 }

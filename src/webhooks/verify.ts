@@ -89,6 +89,11 @@ export function verifyWebhook(
   if (secrets.length === 0) {
     throw new TypeError('verifyWebhook: a signing key is required');
   }
+  const tolerance = options.toleranceSeconds ?? DEFAULT_TOLERANCE_SECONDS;
+  // NaN, e.g. from an unset variable, compares false with everything.
+  if (!(tolerance >= 0)) {
+    throw new TypeError('verifyWebhook: toleranceSeconds must be a number of seconds, 0 or more');
+  }
   // The signature covers the bytes that arrived, whatever they decode to.
   const body =
     typeof rawBody === 'string'
@@ -115,9 +120,8 @@ export function verifyWebhook(
     ) {
       return { ok: false, reason: 'invalid_signature' };
     }
-    const tolerance = options.toleranceSeconds ?? DEFAULT_TOLERANCE_SECONDS;
     const now = Math.floor((options.now ?? new Date()).getTime() / 1000);
-    if (Math.abs(now - Number(timestamp)) > tolerance) {
+    if (!(Math.abs(now - Number(timestamp)) <= tolerance)) {
       return { ok: false, reason: 'timestamp_out_of_tolerance' };
     }
     const event = parseObject(body);
