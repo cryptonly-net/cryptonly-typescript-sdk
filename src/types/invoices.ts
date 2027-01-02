@@ -104,7 +104,10 @@ export interface Invoice {
   reference: string | null;
   number: string | null;
   status: InvoiceStatus;
-  /** Why the invoice is `suspended`; null otherwise. */
+  /**
+   * Why the invoice is `suspended` (`complianceReview`), or `failed` because
+   * the review rejected its payment (`complianceRejected`); null otherwise.
+   */
   statusReason: string | null;
   /** What the customer owes, in `currency`. */
   amount: string;
@@ -130,8 +133,9 @@ export interface Invoice {
   urls: InvoiceUrls;
   /**
    * Crypto payments received, newest first: the completed ones, and any held by
-   * a compliance review (`suspended`). Empty until a payment completes; more
-   * than one when the customer paid the rest of an underpaid invoice.
+   * a compliance review (`suspended`) or rejected by it (`failed`). Empty until
+   * a payment completes; more than one when the customer paid the rest of an
+   * underpaid invoice.
    */
   payments: Payment[];
   createdVia: 'api' | 'dashboard' | null;

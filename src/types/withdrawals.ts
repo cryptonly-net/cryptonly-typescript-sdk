@@ -65,6 +65,11 @@ export interface Withdrawal extends WithdrawalTerms {
   id: string;
   accountId: string;
   status: WithdrawalStatus;
+  /**
+   * Why the withdrawal is `suspended` (`complianceReview`), or `failed` because
+   * the review rejected it (`complianceRejected`); null otherwise.
+   */
+  statusReason: string | null;
   txHash: string | null;
   networkFee: NetworkFee;
   quoteId: string | null;

@@ -28,9 +28,11 @@ export interface Deposit extends PaymentFees {
   staticWallet: { id: string; reference: string } | null;
   status: DepositStatus;
   /**
-   * Why the deposit is `suspended` or `cancelled`, or `failed` with
+   * Why the deposit is `suspended` (`complianceReview`), `cancelled` or
+   * `failed`. `complianceRejected`: the review rejected the payment.
    * `belowMinimum`: a payment to a static wallet too small to credit. Null
-   * otherwise, also for a `suspended` payment to a static wallet.
+   * otherwise, and for a payment to a static wallet that is on hold or was not
+   * accepted.
    */
   statusReason: string | null;
   asset: string;

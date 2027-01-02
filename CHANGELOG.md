@@ -5,6 +5,17 @@ All notable changes to `@cryptonly/sdk` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2027-01-02
+
+### Added
+
+- `suspended` status of a withdrawal: it is held for a compliance review before it is sent, and ends in `processing` or `failed`.
+- `statusReason` on a withdrawal: `complianceReview` while it is `suspended`, `complianceRejected` when the review rejected it.
+
+### Changed
+
+- Documentation only: a `suspended` deposit is being reviewed and is **not final**. It ends in `completed`, or in `failed` with `statusReason` `complianceRejected`. The API works this way with every version of the SDK. If your code treats a `suspended` deposit as final, update it.
+
 ## [2.6.2] - 2026-12-30
 
 ### Changed

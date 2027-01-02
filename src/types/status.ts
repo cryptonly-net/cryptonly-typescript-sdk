@@ -10,7 +10,9 @@ export const InvoiceStatus = {
   OVERPAID: 'overpaid',
   EXPIRED: 'expired',
   CANCELLED: 'cancelled',
+  /** Final. With `statusReason: 'complianceRejected'` a compliance review rejected the payment. */
   FAILED: 'failed',
+  /** A payment is held for a compliance review. Ends in a paid status or `failed`. */
   SUSPENDED: 'suspended',
 } as const;
 
@@ -49,7 +51,9 @@ export const DepositStatus = {
   CREATED: 'created',
   PROCESSING: 'processing',
   COMPLETED: 'completed',
+  /** Held for a compliance review. Ends in `completed` or `failed`. */
   SUSPENDED: 'suspended',
+  /** Not credited. Final. */
   FAILED: 'failed',
   EXPIRED: 'expired',
   CANCELLED: 'cancelled',
@@ -74,6 +78,8 @@ export type StaticWalletStatus = (typeof StaticWalletStatus)[keyof typeof Static
 /** Statuses of a withdrawal. */
 export const WithdrawalStatus = {
   CREATED: 'created',
+  /** Held for a compliance review before it is sent. Ends in `processing` or `failed`. */
+  SUSPENDED: 'suspended',
   PROCESSING: 'processing',
   COMPLETED: 'completed',
   FAILED: 'failed',
